@@ -21,6 +21,63 @@ const VIEWS = {
 
 let currentView = null;
 
+const PIN_HASH_KEY = 'habitTracker_pinHash';
+
+async function hashPin(pin) {
+  const encoded = new TextEncoder().encode(pin);
+  const buffer = await crypto.subtle.digest('SHA-256', encoded);
+  return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function initLockScreen() {
+  const lockScreen = document.getElementById('lock-screen');
+  const app = document.getElementById('app');
+  const form = document.getElementById('lock-form');
+  const pinInput = document.getElementById('lock-pin');
+  const subtitle = document.getElementById('lock-subtitle');
+  const error = document.getElementById('lock-error');
+  const submitBtn = form.querySelector('button');
+
+  const storedHash = localStorage.getItem(PIN_HASH_KEY);
+  const isFirstUse = !storedHash;
+
+  if (isFirstUse) {
+    subtitle.textContent = 'Set a PIN to protect your data';
+    submitBtn.textContent = 'Set PIN';
+  }
+
+  pinInput.focus();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pin = pinInput.value;
+    if (!pin) return;
+
+    if (isFirstUse) {
+      const hash = await hashPin(pin);
+      localStorage.setItem(PIN_HASH_KEY, hash);
+      unlock(lockScreen, app);
+    } else {
+      const hash = await hashPin(pin);
+      if (hash === storedHash) {
+        unlock(lockScreen, app);
+      } else {
+        error.textContent = 'Wrong PIN. Try again.';
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    }
+  });
+}
+
+function unlock(lockScreen, app) {
+  sessionStorage.setItem('ht_unlocked', 'true');
+  lockScreen.classList.add('hidden');
+  app.style.display = '';
+  if (!location.hash) location.hash = '#dashboard';
+  navigate();
+}
+
 function getHash() {
   return (location.hash || '#dashboard').slice(1);
 }
@@ -56,8 +113,14 @@ function refreshCurrentView() {
 window.addEventListener('hashchange', navigate);
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!location.hash) location.hash = '#dashboard';
-  navigate();
+  if (sessionStorage.getItem('ht_unlocked')) {
+    document.getElementById('lock-screen').classList.add('hidden');
+    document.getElementById('app').style.display = '';
+    if (!location.hash) location.hash = '#dashboard';
+    navigate();
+  } else {
+    initLockScreen();
+  }
 });
 
 export { refreshCurrentView };

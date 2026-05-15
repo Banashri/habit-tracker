@@ -7,7 +7,19 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="app">
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-title">Habit Tracker</div>
+      <p id="lock-subtitle" class="lock-subtitle">Enter your PIN</p>
+      <form id="lock-form">
+        <input type="password" id="lock-pin" class="form-input lock-input" placeholder="PIN" autocomplete="off" inputmode="numeric" required>
+        <div id="lock-error" class="lock-error"></div>
+        <button type="submit" class="btn btn-primary lock-btn">Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app" style="display: none;" id="app">
     <nav class="side-nav" id="side-nav">
       <div class="nav-header">Habit Tracker</div>
       <a href="#dashboard" class="nav-link" data-view="dashboard">
