@@ -70,7 +70,7 @@ function formatDate(dateStr) {
 }
 
 function checkMilestones(data) {
-  const habits = ['meditation', 'workout'];
+  const habits = ['meditation', 'workout', 'stretching', 'pranayama'];
   const langs = data.settings.languages || [];
   let html = '';
 
@@ -93,6 +93,8 @@ function renderHabitQuickToggles(day, data) {
   const habits = [
     { key: 'meditation', label: 'Meditation' },
     { key: 'workout', label: 'Workout' },
+    { key: 'stretching', label: 'Stretching' },
+    { key: 'pranayama', label: 'Pranayama' },
     { key: 'eating', label: 'Eating', isSpecial: true },
     { key: 'supplements', label: 'Supplements', isSpecial: true }
   ];

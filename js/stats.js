@@ -44,7 +44,9 @@ export function renderStats(container, data) {
 function renderStreaks(data) {
   const habits = [
     { key: 'meditation', label: 'Meditation' },
-    { key: 'workout', label: 'Workout' }
+    { key: 'workout', label: 'Workout' },
+    { key: 'stretching', label: 'Stretching' },
+    { key: 'pranayama', label: 'Pranayama' }
   ];
   const langs = (data.settings.languages || []).map(l => ({
     key: l, label: l.charAt(0).toUpperCase() + l.slice(1), isLang: true

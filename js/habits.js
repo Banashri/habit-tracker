@@ -11,8 +11,13 @@ export function renderHabits(container, data) {
     <h1 class="section-title">Habits</h1>
     <p style="color: var(--text-light); margin-bottom: 20px;">${formatDate(date)}</p>
 
-    ${renderMeditation(day, data)}
-    ${renderWorkout(day, data)}
+    <div class="habit-grid">
+      ${renderMeditation(day, data)}
+      ${renderWorkout(day, data)}
+      ${renderStretching(day, data)}
+      ${renderPranayama(day, data)}
+    </div>
+
     ${renderEating(day, data)}
     ${renderSupplements(day, data)}
   `;
@@ -27,28 +32,34 @@ function formatDate(dateStr) {
 }
 
 function renderMeditation(day, data) {
-  const med = day.habits.meditation || { done: false, minutes: 15 };
+  const med = day.habits.meditation || { morning: false, evening: false, extra: false, minutes: 15 };
+  const done = med.done || med.morning || med.evening || med.extra;
   const streak = getStreak(data, 'meditation');
-  const best = getBestStreak(data, 'meditation');
 
   return `
-    <div class="card">
+    <div class="card habit-card">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <div class="card-title">Meditation</div>
-        <div class="streak-badge">${streak > 0 ? streak + ' day streak' : ''}</div>
+        ${streak > 0 ? `<span class="streak-badge">${streak}d</span>` : ''}
       </div>
-      <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
-        <label class="toggle">
-          <input type="checkbox" id="med-done" ${med.done ? 'checked' : ''}>
-          <span class="toggle-slider"></span>
+      <div class="habit-checks">
+        <label class="habit-check-label">
+          <input type="checkbox" class="med-session" data-session="morning" ${med.morning ? 'checked' : ''}>
+          <span>Morning</span>
         </label>
-        <span>${med.done ? 'Done' : 'Not yet'}</span>
+        <label class="habit-check-label">
+          <input type="checkbox" class="med-session" data-session="evening" ${med.evening ? 'checked' : ''}>
+          <span>Evening</span>
+        </label>
+        <label class="habit-check-label">
+          <input type="checkbox" class="med-session" data-session="extra" ${med.extra ? 'checked' : ''}>
+          <span>Extra</span>
+        </label>
       </div>
-      <div class="form-group">
-        <label>Duration (minutes)</label>
-        <input type="number" class="form-input" id="med-minutes" value="${med.minutes || 15}" min="1" max="180" style="width: 100px;">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Minutes</label>
+        <input type="number" class="form-input" id="med-minutes" value="${med.minutes || 15}" min="1" max="180" style="width: 80px;">
       </div>
-      ${best > 0 ? '<div style="font-size: 0.8rem; color: var(--text-light);">Best streak: ' + best + ' days</div>' : ''}
     </div>
   `;
 }
@@ -56,34 +67,80 @@ function renderMeditation(day, data) {
 function renderWorkout(day, data) {
   const wo = day.habits.workout || { done: false, type: 'run', minutes: 30 };
   const streak = getStreak(data, 'workout');
-  const best = getBestStreak(data, 'workout');
 
   return `
-    <div class="card">
+    <div class="card habit-card">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <div class="card-title">Workout</div>
-        <div class="streak-badge">${streak > 0 ? streak + ' day streak' : ''}</div>
+        ${streak > 0 ? `<span class="streak-badge">${streak}d</span>` : ''}
       </div>
-      <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
         <label class="toggle">
           <input type="checkbox" id="wo-done" ${wo.done ? 'checked' : ''}>
           <span class="toggle-slider"></span>
         </label>
-        <span>${wo.done ? 'Done' : 'Not yet'}</span>
+        <span style="font-size: 0.85rem;">${wo.done ? 'Done' : 'Not yet'}</span>
       </div>
-      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-        <div class="form-group">
-          <label>Type</label>
-          <select class="form-input" id="wo-type" style="width: 130px;">
-            ${WORKOUT_TYPES.map(t => `<option value="${t}" ${t === wo.type ? 'selected' : ''}>${t.charAt(0).toUpperCase() + t.slice(1)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Duration (min)</label>
-          <input type="number" class="form-input" id="wo-minutes" value="${wo.minutes || 30}" min="1" max="300" style="width: 100px;">
-        </div>
+      <div class="form-group" style="margin-bottom: 8px;">
+        <label>Type</label>
+        <select class="form-input" id="wo-type" style="font-size: 0.85rem;">
+          ${WORKOUT_TYPES.map(t => `<option value="${t}" ${t === wo.type ? 'selected' : ''}>${t.charAt(0).toUpperCase() + t.slice(1)}</option>`).join('')}
+        </select>
       </div>
-      ${best > 0 ? '<div style="font-size: 0.8rem; color: var(--text-light);">Best streak: ' + best + ' days</div>' : ''}
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Minutes</label>
+        <input type="number" class="form-input" id="wo-minutes" value="${wo.minutes || 30}" min="1" max="300" style="width: 80px;">
+      </div>
+    </div>
+  `;
+}
+
+function renderStretching(day, data) {
+  const st = day.habits.stretching || { done: false, minutes: 10 };
+  const streak = getStreak(data, 'stretching');
+
+  return `
+    <div class="card habit-card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="card-title">Stretching</div>
+        ${streak > 0 ? `<span class="streak-badge">${streak}d</span>` : ''}
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+        <label class="toggle">
+          <input type="checkbox" id="st-done" ${st.done ? 'checked' : ''}>
+          <span class="toggle-slider"></span>
+        </label>
+        <span style="font-size: 0.85rem;">${st.done ? 'Done' : 'Not yet'}</span>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Minutes</label>
+        <input type="number" class="form-input" id="st-minutes" value="${st.minutes || 10}" min="1" max="120" style="width: 80px;">
+      </div>
+    </div>
+  `;
+}
+
+function renderPranayama(day, data) {
+  const pr = day.habits.pranayama || { done: false, minutes: 10 };
+  const streak = getStreak(data, 'pranayama');
+
+  return `
+    <div class="card habit-card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="card-title">Pranayama</div>
+        ${streak > 0 ? `<span class="streak-badge">${streak}d</span>` : ''}
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+        <label class="toggle">
+          <input type="checkbox" id="pr-done" ${pr.done ? 'checked' : ''}>
+          <span class="toggle-slider"></span>
+        </label>
+        <span style="font-size: 0.85rem;">${pr.done ? 'Done' : 'Not yet'}</span>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Minutes</label>
+        <input type="number" class="form-input" id="pr-minutes" value="${pr.minutes || 10}" min="1" max="120" style="width: 80px;">
+      </div>
     </div>
   `;
 }
@@ -138,16 +195,24 @@ function bindHabitEvents(container, data, date) {
 
   function persist() { save(data); }
 
-  container.querySelector('#med-done').addEventListener('change', (e) => {
-    if (!day.habits.meditation) day.habits.meditation = { done: false, minutes: 15 };
-    day.habits.meditation.done = e.target.checked;
-    persist();
-    renderHabits(container, data);
+  function ensureMed() {
+    if (!day.habits.meditation) day.habits.meditation = { morning: false, evening: false, extra: false, minutes: 15 };
+    return day.habits.meditation;
+  }
+
+  container.querySelectorAll('.med-session').forEach(cb => {
+    cb.addEventListener('change', (e) => {
+      const med = ensureMed();
+      med[e.target.dataset.session] = e.target.checked;
+      med.done = med.morning || med.evening || med.extra;
+      persist();
+      renderHabits(container, data);
+    });
   });
 
   container.querySelector('#med-minutes').addEventListener('change', (e) => {
-    if (!day.habits.meditation) day.habits.meditation = { done: false, minutes: 15 };
-    day.habits.meditation.minutes = parseInt(e.target.value) || 15;
+    const med = ensureMed();
+    med.minutes = parseInt(e.target.value) || 15;
     persist();
   });
 
@@ -167,6 +232,32 @@ function bindHabitEvents(container, data, date) {
   container.querySelector('#wo-minutes').addEventListener('change', (e) => {
     if (!day.habits.workout) day.habits.workout = { done: false, type: 'run', minutes: 30 };
     day.habits.workout.minutes = parseInt(e.target.value) || 30;
+    persist();
+  });
+
+  container.querySelector('#st-done').addEventListener('change', (e) => {
+    if (!day.habits.stretching) day.habits.stretching = { done: false, minutes: 10 };
+    day.habits.stretching.done = e.target.checked;
+    persist();
+    renderHabits(container, data);
+  });
+
+  container.querySelector('#st-minutes').addEventListener('change', (e) => {
+    if (!day.habits.stretching) day.habits.stretching = { done: false, minutes: 10 };
+    day.habits.stretching.minutes = parseInt(e.target.value) || 10;
+    persist();
+  });
+
+  container.querySelector('#pr-done').addEventListener('change', (e) => {
+    if (!day.habits.pranayama) day.habits.pranayama = { done: false, minutes: 10 };
+    day.habits.pranayama.done = e.target.checked;
+    persist();
+    renderHabits(container, data);
+  });
+
+  container.querySelector('#pr-minutes').addEventListener('change', (e) => {
+    if (!day.habits.pranayama) day.habits.pranayama = { done: false, minutes: 10 };
+    day.habits.pranayama.minutes = parseInt(e.target.value) || 10;
     persist();
   });
 
