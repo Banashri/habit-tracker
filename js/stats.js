@@ -42,11 +42,13 @@ export function renderStats(container, data) {
 }
 
 function renderStreaks(data) {
+  const customHabits = (data.settings.customHabits || []).map(h => ({ key: h.key, label: h.name }));
   const habits = [
     { key: 'meditation', label: 'Meditation' },
     { key: 'workout', label: 'Workout' },
     { key: 'stretching', label: 'Stretching' },
-    { key: 'pranayama', label: 'Pranayama' }
+    { key: 'pranayama', label: 'Pranayama' },
+    ...customHabits
   ];
   const langs = (data.settings.languages || []).map(l => ({
     key: l, label: l.charAt(0).toUpperCase() + l.slice(1), isLang: true

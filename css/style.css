@@ -55,6 +55,18 @@
   font-size: 1rem;
 }
 
+.forgot-pin-link {
+  background: none;
+  border: none;
+  color: var(--text-light, #8C7B6B);
+  font-size: 0.8rem;
+  margin-top: 16px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.forgot-pin-link:hover { color: var(--accent, #C4956A); }
+
 /* === CSS Variables === */
 :root {
   --bg: #FDF8F3;
@@ -365,6 +377,48 @@ select.form-input {
 }
 
 .habit-check-label input[type="checkbox"] { width: 16px; height: 16px; }
+
+.habit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.habit-header .chevron {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  transition: transform 0.2s;
+  margin-left: 4px;
+}
+
+.habit-card.collapsed .habit-header .chevron { transform: rotate(-90deg); }
+.habit-card:not(.collapsed) .habit-header .chevron { transform: rotate(0deg); }
+
+.habit-body {
+  overflow: hidden;
+  max-height: 500px;
+  transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.2s ease;
+  opacity: 1;
+  margin-top: 10px;
+}
+
+.habit-card.collapsed .habit-body {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+}
+
+.habit-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.habit-status-dot.done { background: var(--green); }
+.habit-status-dot.pending { background: var(--border); }
 
 .rating { display: flex; gap: 4px; }
 

@@ -90,11 +90,13 @@ function checkMilestones(data) {
 }
 
 function renderHabitQuickToggles(day, data) {
+  const customHabits = (data.settings.customHabits || []).map(h => ({ key: h.key, label: h.name }));
   const habits = [
     { key: 'meditation', label: 'Meditation' },
     { key: 'workout', label: 'Workout' },
     { key: 'stretching', label: 'Stretching' },
     { key: 'pranayama', label: 'Pranayama' },
+    ...customHabits,
     { key: 'eating', label: 'Eating', isSpecial: true },
     { key: 'supplements', label: 'Supplements', isSpecial: true }
   ];

@@ -46,7 +46,8 @@ const DEFAULT_SETTINGS = {
     'What is one thing you want to let go of?',
     'How are you feeling right now, honestly?'
   ],
-  languages: ['german', 'french', 'english']
+  languages: ['german', 'french', 'english'],
+  customHabits: []
 };
 
 function load() {

@@ -68,6 +68,20 @@ function initLockScreen() {
       }
     }
   });
+
+  const forgotBtn = document.getElementById('forgot-pin');
+  if (forgotBtn) {
+    if (isFirstUse) {
+      forgotBtn.style.display = 'none';
+    } else {
+      forgotBtn.onclick = function() {
+        if (confirm('This will erase your PIN. You will set a new one. Your data will NOT be deleted. Continue?')) {
+          localStorage.removeItem(PIN_HASH_KEY);
+          window.location.reload();
+        }
+      };
+    }
+  }
 }
 
 function unlock(lockScreen, app) {
