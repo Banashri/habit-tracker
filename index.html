@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habit Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <nav class="side-nav" id="side-nav">
+      <div class="nav-header">Habit Tracker</div>
+      <a href="#dashboard" class="nav-link" data-view="dashboard">
+        <span class="nav-icon">&#9678;</span> Dashboard
+      </a>
+      <a href="#habits" class="nav-link" data-view="habits">
+        <span class="nav-icon">&#10003;</span> Habits
+      </a>
+      <a href="#learning" class="nav-link" data-view="learning">
+        <span class="nav-icon">&#9997;</span> Learning
+      </a>
+      <a href="#journal" class="nav-link" data-view="journal">
+        <span class="nav-icon">&#9829;</span> Journal
+      </a>
+      <a href="#log" class="nav-link" data-view="log">
+        <span class="nav-icon">&#9733;</span> Log
+      </a>
+      <a href="#todos" class="nav-link" data-view="todos">
+        <span class="nav-icon">&#9744;</span> Todos
+      </a>
+      <a href="#stats" class="nav-link" data-view="stats">
+        <span class="nav-icon">&#9636;</span> Stats
+      </a>
+      <a href="#settings" class="nav-link" data-view="settings">
+        <span class="nav-icon">&#9881;</span> Settings
+      </a>
+    </nav>
+
+    <main class="main-content" id="main-content">
+      <div id="view-dashboard" class="view"></div>
+      <div id="view-habits" class="view"></div>
+      <div id="view-learning" class="view"></div>
+      <div id="view-journal" class="view"></div>
+      <div id="view-log" class="view"></div>
+      <div id="view-todos" class="view"></div>
+      <div id="view-stats" class="view"></div>
+      <div id="view-settings" class="view"></div>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav">
+      <a href="#dashboard" class="tab" data-view="dashboard">
+        <span class="tab-icon">&#9678;</span><span class="tab-label">Home</span>
+      </a>
+      <a href="#habits" class="tab" data-view="habits">
+        <span class="tab-icon">&#10003;</span><span class="tab-label">Habits</span>
+      </a>
+      <a href="#learning" class="tab" data-view="learning">
+        <span class="tab-icon">&#9997;</span><span class="tab-label">Learn</span>
+      </a>
+      <a href="#journal" class="tab" data-view="journal">
+        <span class="tab-icon">&#9829;</span><span class="tab-label">Journal</span>
+      </a>
+      <a href="#log" class="tab" data-view="log">
+        <span class="tab-icon">&#9733;</span><span class="tab-label">Log</span>
+      </a>
+      <a href="#todos" class="tab" data-view="todos">
+        <span class="tab-icon">&#9744;</span><span class="tab-label">Todos</span>
+      </a>
+      <a href="#stats" class="tab" data-view="stats">
+        <span class="tab-icon">&#9636;</span><span class="tab-label">Stats</span>
+      </a>
+    </nav>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
