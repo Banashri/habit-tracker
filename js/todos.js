@@ -4,7 +4,7 @@ const PRIORITIES = ['high', 'medium', 'low'];
 const REMINDERS = ['', 'morning', 'afternoon', 'evening'];
 
 export function renderTodos(container, data) {
-  const sortBy = container.dataset.sortBy || 'priority';
+  const sortBy = container.dataset.sortBy || 'custom';
 
   container.innerHTML = `
     <h1 class="section-title">Todos</h1>
@@ -39,20 +39,25 @@ export function renderTodos(container, data) {
       </form>
     </div>
 
-    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+    <div style="display: flex; gap: 8px; margin-bottom: 16px; align-items: center;">
+      <button class="btn btn-sm ${sortBy === 'custom' ? 'btn-primary' : 'btn-secondary'}" id="sort-custom">Custom</button>
       <button class="btn btn-sm ${sortBy === 'priority' ? 'btn-primary' : 'btn-secondary'}" id="sort-priority">By Priority</button>
       <button class="btn btn-sm ${sortBy === 'due' ? 'btn-primary' : 'btn-secondary'}" id="sort-due">By Due Date</button>
+      ${sortBy === 'custom' ? '<span style="font-size: 0.75rem; color: var(--text-light);">Drag to reorder</span>' : ''}
     </div>
 
-    ${renderTodoList(data, sortBy)}
+    <div id="todo-list">
+      ${renderTodoList(data, sortBy)}
+    </div>
   `;
 
   bindTodoEvents(container, data);
 }
 
 function renderTodoList(data, sortBy) {
-  const todos = [...(data.todos || [])];
+  const todos = sortBy === 'custom' ? [...(data.todos || [])] : [...(data.todos || [])];
   const todayStr = today();
+  const isDraggable = sortBy === 'custom';
 
   if (sortBy === 'due') {
     todos.sort((a, b) => {
@@ -61,7 +66,7 @@ function renderTodoList(data, sortBy) {
       if (!b.due) return -1;
       return a.due.localeCompare(b.due);
     });
-  } else {
+  } else if (sortBy === 'priority') {
     const pOrder = { high: 0, medium: 1, low: 2 };
     todos.sort((a, b) => {
       if (a.done !== b.done) return a.done ? 1 : -1;
@@ -80,8 +85,9 @@ function renderTodoList(data, sortBy) {
       : '';
 
     return `
-      <div class="card priority-${todo.priority}" style="padding: 14px; ${todo.done ? 'opacity: 0.5;' : ''}">
+      <div class="card todo-item priority-${todo.priority}" data-id="${todo.id}" ${isDraggable ? 'draggable="true"' : ''} style="padding: 14px; ${todo.done ? 'opacity: 0.5;' : ''} ${isDraggable ? 'cursor: grab;' : ''}">
         <div style="display: flex; align-items: flex-start; gap: 12px;">
+          ${isDraggable ? '<span class="drag-handle" style="color: var(--text-light); font-size: 1.2rem; cursor: grab; user-select: none; margin-top: 1px;">&#9776;</span>' : ''}
           <input type="checkbox" class="todo-check" data-id="${todo.id}" ${todo.done ? 'checked' : ''} style="margin-top: 3px; width: 18px; height: 18px; cursor: pointer;">
           <div style="flex: 1;">
             <div style="font-weight: 500; ${todo.done ? 'text-decoration: line-through;' : ''}">${todo.title}</div>
@@ -140,6 +146,11 @@ function bindTodoEvents(container, data) {
     });
   });
 
+  container.querySelector('#sort-custom').addEventListener('click', () => {
+    container.dataset.sortBy = 'custom';
+    renderTodos(container, data);
+  });
+
   container.querySelector('#sort-priority').addEventListener('click', () => {
     container.dataset.sortBy = 'priority';
     renderTodos(container, data);
@@ -147,6 +158,60 @@ function bindTodoEvents(container, data) {
 
   container.querySelector('#sort-due').addEventListener('click', () => {
     container.dataset.sortBy = 'due';
+    renderTodos(container, data);
+  });
+
+  if ((container.dataset.sortBy || 'custom') === 'custom') {
+    bindDragEvents(container, data);
+  }
+}
+
+function bindDragEvents(container, data) {
+  const list = container.querySelector('#todo-list');
+  let draggedId = null;
+
+  list.addEventListener('dragstart', (e) => {
+    const item = e.target.closest('.todo-item');
+    if (!item) return;
+    draggedId = item.dataset.id;
+    item.style.opacity = '0.4';
+    e.dataTransfer.effectAllowed = 'move';
+  });
+
+  list.addEventListener('dragend', (e) => {
+    const item = e.target.closest('.todo-item');
+    if (item) item.style.opacity = item.querySelector('.todo-check').checked ? '0.5' : '';
+    draggedId = null;
+    list.querySelectorAll('.todo-item').forEach(el => el.classList.remove('drag-over'));
+  });
+
+  list.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const target = e.target.closest('.todo-item');
+    if (!target || target.dataset.id === draggedId) return;
+    list.querySelectorAll('.todo-item').forEach(el => el.classList.remove('drag-over'));
+    target.classList.add('drag-over');
+  });
+
+  list.addEventListener('dragleave', (e) => {
+    const target = e.target.closest('.todo-item');
+    if (target) target.classList.remove('drag-over');
+  });
+
+  list.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const target = e.target.closest('.todo-item');
+    if (!target || !draggedId || target.dataset.id === draggedId) return;
+    target.classList.remove('drag-over');
+
+    const fromIdx = data.todos.findIndex(t => t.id === draggedId);
+    const toIdx = data.todos.findIndex(t => t.id === target.dataset.id);
+    if (fromIdx === -1 || toIdx === -1) return;
+
+    const [moved] = data.todos.splice(fromIdx, 1);
+    data.todos.splice(toIdx, 0, moved);
+    save(data);
     renderTodos(container, data);
   });
 }
