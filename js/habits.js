@@ -246,7 +246,7 @@ function renderEating(day) {
   const hasMeals = eating.meals && eating.meals.length > 0;
 
   return `
-    <div class="card ${hasMeals ? 'collapsed' : ''}" data-habit-id="eating">
+    <div class="card habit-card ${hasMeals ? 'collapsed' : ''}" data-habit-id="eating">
       <div class="habit-header" data-toggle="eating">
         <div style="display: flex; align-items: center; gap: 8px;">
           <span class="habit-status-dot ${hasMeals ? 'done' : 'pending'}"></span>
@@ -283,17 +283,29 @@ function renderEating(day) {
 function renderSupplements(day, data) {
   const supps = day.habits.supplements || { taken: [] };
   const list = data.settings.supplements || [];
+  const hasTaken = supps.taken && supps.taken.length > 0;
 
   return `
-    <div class="card">
-      <div class="card-title">Supplements</div>
-      ${list.map(s => `
-        <label style="display: flex; align-items: center; gap: 10px; padding: 6px 0; cursor: pointer;">
-          <input type="checkbox" class="supp-check" data-name="${s}" ${supps.taken && supps.taken.includes(s) ? 'checked' : ''}>
-          <span>${s}</span>
-        </label>
-      `).join('')}
-      ${list.length === 0 ? '<p class="empty-state">Add supplements in Settings</p>' : ''}
+    <div class="card habit-card ${hasTaken ? 'collapsed' : ''}" data-habit-id="supplements">
+      <div class="habit-header" data-toggle="supplements">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="habit-status-dot ${hasTaken ? 'done' : 'pending'}"></span>
+          <div class="card-title" style="margin-bottom: 0;">Supplements</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          ${hasTaken ? `<span style="font-size: 0.8rem; color: var(--text-light);">${supps.taken.length}/${list.length}</span>` : ''}
+          <span class="chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="habit-body">
+        ${list.map(s => `
+          <label style="display: flex; align-items: center; gap: 10px; padding: 6px 0; cursor: pointer;">
+            <input type="checkbox" class="supp-check" data-name="${s}" ${supps.taken && supps.taken.includes(s) ? 'checked' : ''}>
+            <span>${s}</span>
+          </label>
+        `).join('')}
+        ${list.length === 0 ? '<p class="empty-state">Add supplements in Settings</p>' : ''}
+      </div>
     </div>
   `;
 }
